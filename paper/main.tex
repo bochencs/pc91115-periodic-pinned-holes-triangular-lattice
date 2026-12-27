@@ -1,0 +1,949 @@
+\pdfinfoomitdate=1
+\pdfsuppressptexinfo=-1
+\pdftrailerid{}
+\documentclass[11pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{geometry}
+\geometry{margin=1in}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue,pdfauthor={},pdftitle={},pdfsubject={},pdfkeywords={},pdfcreator={},pdfproducer={}}
+\title{Unconditional Optimality and Uniqueness of the Triangular Lattice for Small Periodic Pinned Holes (PC-91115)}
+\author{Bo Chen\\University of Hong Kong}
+\date{}
+\begin{document}
+\maketitle
+\begin{abstract}
+We resolve OpenPhysics Commons problem PC-91115 unconditionally, without assuming the Gaussian universal-optimality conjecture: there exists an absolute radius $r_0 > 0$ such that for every $0 < r < r_0$ and every admissible density-one periodic pattern $P$ of circular Dirichlet holes of radius $r$ (with unrestricted period lattice $\Gamma$, cell area $N$, and motif), the lowest Dirichlet eigenvalue obeys $\lambda_P(r) \le \lambda_A(r)$ with quantitative gap $\lambda_P(r)^{-1} - \lambda_A(r)^{-1} \ge D_0(P,\Gamma)/(8N)$, and equality holds if and only if $P$ is a translate and rotation of the unit-covolume triangular lattice $A$. Parts~I--V make the entire proof self-contained: Part~I proves the resolvent comparison using a single fixed geometric defect across all spectral parameters; Part~II proves the periodic comparison lemma and flat-mesh rigidity; Part~III constructs the certified planar logarithmic minorant verified by outward-rounded integer-interval arithmetic (\texttt{scripts/log\_lp.py}); Parts~IV--V supply the complete supporting operator-norm and defect-decomposition framework.
+\end{abstract}
+\tableofcontents
+\part{Small Circular Dirichlet Holes and the Triangular Lattice}
+\textbf{Theorem.} There is an absolute \(r_0>0\) such that for \(0<r<r_0\) every admissible periodic pattern of density one satisfies
+\[
+\lambda_P(r)\le\lambda_A(r).
+\]
+Equality holds precisely for translates and rotations of the triangular lattice \(A\) of covolume one. The period lattice, its area \(N\), and the motif are unrestricted.
+
+More precisely, for the chosen period lattice \(\Gamma\), take the minimum \(D_0(P,\Gamma)\) of (1) of MESH over periodic nonnegative weights of sum \(N\). This is an attained minimum by compactness and convergence of the finitely many periodized pair coefficients. This definition uses the chosen cell and the fixed auxiliary kernels. The following estimate holds separately for every period lattice of the pattern. For the same range of radii,
+\[
+\lambda_P(r)^{-1}-\lambda_A(r)^{-1}\ge D_0(P,\Gamma)/(8N).
+\]
+The geometric conclusions of MESH apply to any minimizing weights.
+
+We use the resolvent of Zhang and Cui, \href{https://github.com/DelicateNorman/periodic-spin-wave-pinning/blob/915b9cb397a44fc5e17cf1ff757ebc6c9fb04a0e/proof.tex}{PC-91115, \#9756}, \S \S 1--2. The two other inputs are the logarithmic minorant and the periodic comparison lemma. The minorant has its own interval certificate. We do not assume universal optimality for Gaussians.
+
+The argument uses the \textbf{same geometric defect} for all spectral parameters. At zero we obtain a strictly positive multiple of the defect in the inverse-frequency comparison. At positive parameter the derivative can lose at most a constant times the defect. In particular there is no additive error per defect-free site. A zero-mass correction from the triangular problem is essential to the derivative estimate.
+
+\section{Resolvent and conventions}
+
+Write \(L=-\Delta\), and suppress \(r\). On the perforated torus, for \(0\le\mu<\lambda_P\), solve
+\[
+(L-\mu)u=1,\qquad u|_{\partial\text{holes}}=0 .
+\]
+Extend by zero, write \(\langle u\rangle=N^{-1}\int u\), and set
+\[
+w=\frac{u}{1+\mu\langle u\rangle},\qquad c_P=\langle w\rangle,\qquad
+ Q=\frac{1-(L-\mu)u}{1+\mu\langle u\rangle}.
+\]
+Testing against the negative part and using the first eigenvalue shows \(u\ge0\). The charge \(Q\) is a positive measure supported on the closed disks. Its numerator is unit density inside and \(-\partial_n u\) times arclength on the circles with \(n\) pointing into the holes. Its total mass after normalization is \(N\). For fixed geometry the boundary is smooth, so these measures lie in \(H^{-1}\). For each parameter strictly below the first eigenvalue they depend differentiably on it, including their smooth boundary densities, by the resolvent identity and elliptic regularity.
+
+Use the Fourier phase \(-2\pi i k\cdot x\) and coefficients normalized by \(1/N\) on the torus. Write \(\alpha=4\pi^2|k|^2\). Then
+\[
+\widehat Q(0)=1,\qquad \widehat Q(k)=-(\alpha-\mu)\widehat w(k)
+                     \quad(k\ne0),\qquad
+ c'_P=\sum_{k\ne0}|\widehat w(k)|^2,\qquad
+ c_P(\lambda_P-)=\lambda_P^{-1}.                                \tag{1}
+\]
+Indeed \(\partial_\mu\langle u\rangle=\langle u^2\rangle\) by self-adjointness. The ground state has nonzero overlap with the constant source, so \(\langle u\rangle\) diverges at the endpoint.
+
+For a real even Fourier symbol \(b\) write
+\[
+E_b(X,Y)=N\sum_k b(k)\widehat X(k)\overline{\widehat Y(k)},\qquad
+ E_b(X)=E_b(X,X).
+\]
+The multiplier is denoted by \(b(D_x)\). These unnormalized energies count each ordered pair. We use only real distributions. The kernels used below have smooth symbols of orders \(-2,-4\) or lower with uniform derivative estimates. Their inverse transforms are smooth and rapidly decreasing with all derivatives off a neighborhood of zero. This follows by applying sufficiently many frequency derivatives before Fourier inversion, also after multiplying by powers of \(k\). Periodizing a kernel computes the displayed energy by summing the ordinary plane pairings over all copies. One proof first smooths the distributions, uses Fourier series for the convolution, and passes to the limit in Sobolev duality and in the uniformly summable separated tails. All singular self pairings used here are continuous on \(H^{-1}\times H^{-1}\) and involve smooth volume densities or smooth circle densities. For the logarithmic kernel they also agree with the integrals, by local integrability on the disk and on the circle.
+
+For \(\mu=0\) on every torus, and for \(0\le\mu<\lambda_A<1\) on \(A\), all nonzero modes have \(\alpha>\mu\). On those modes the potential \(\widehat Q(k)/(\alpha-\mu)\), with zero constant coefficient, equals \(c_P-w\). It is constant \(c_P\) on every disk, including its boundary. Thus
+\[
+c_P=\sum_{k\ne0}\frac{|\widehat Q(k)|^2}{\alpha-\mu}
+                                                     \tag{2}
+\]
+in these cases. The restriction \(\lambda_A<1\) below causes no loss since \(\lambda_A\to0\). For example take a test function rising logarithmically from zero at \(r\) to one at fixed small distance from the center, and one beyond. Its Dirichlet energy tends to zero and its squared norm tends to one.
+
+\section{Quantities fixed at zero parameter}
+
+In this section and \S \S 3--4 use \(\mu=0\). Split \(Q\) into its measures \(Q_i\) in individual disks, translated to the origin in the plane. Set \(m_i=Q_i(1)\). Use exactly the defect \(D\), good and bad sets \(G,B\), and orientations \(R_i\) of MESH, computed using these masses. In particular \(D\) does not change later when \(\mu\) varies.
+
+Use \(K,f,h,\sigma\) of that lemma. With \(a=\sqrt3/2\), the logarithmic certificate gives
+\[
+\widehat K>0,\quad \widehat K(k)\le 1/\alpha\ (k\ne0),\qquad
+ \widehat K(k)=1/\alpha\quad(a|k|^2\ge 2^{-10}),\qquad
+ \widehat K\asymp (1+\alpha)^{-1}.
+\]
+We fix the cutoff once. Hence
+\[
+N c_P(0)\ge E_{\widehat K}(Q)-N\widehat K(0),                   \tag{3}
+\]
+with equality for \(A\). Write \(q\) for the centered unit charge in its single disk at \(A\), lifted to the plane. It is invariant under the dihedral group by uniqueness of the resolvent. The potential of the full triangular array of these charges for \(K\) is constant on its disk by (2), up to the fixed zero mode. In particular, for every rotated copy \(q_i=R_i q\), its self potential plus the potentials at all other points of \(R_i A\), with the same orientation, is constant on the closed disk.
+
+Write
+\[
+I=\iint K(v-u)\,dq(u)dq(v),\qquad
+ \mathcal B_x(\nu,\tau)=\iint K(x+v-u)\,d\nu(u)d\tau(v).
+\]
+Then \(I\to\infty\) because \(K(x)=-\log |x|/(2\pi)+O(1)\) and the support diameter is \(2r\). Circular symmetry of the disk is used to rotate charges, without assuming that the charge itself is radial.
+
+For a zero-mass distribution \(\eta\) in the disk and a smooth test \(\phi\) there, the following estimate will be used with tests defined through radius \(2r\):
+\[
+|\langle\eta,\phi\rangle|\le Cr\|\eta\|_{H^{-1}(\mathbb R^2)}
+                      \sup_{|z|\le 2r}|\nabla\phi(z)|.             \tag{4}
+\]
+Subtract \(\phi(0)\) and insert a smooth cutoff through radius \(2r\), one on a neighborhood of the disk, with first derivative bounded by \(C/r\). The resulting \(H^1\) norm is bounded by the stated factor by area scaling in two dimensions. All applications take \(r\ll\sigma\).
+
+\section{Comparison at zero, treating arbitrary charge shapes}
+
+For good sites let \(\eta_i=Q_i-m_i q_i\), \(t_i=\|\eta_i\|_{H^{-1}(\mathbb R^2)}\). Then \(\mathcal B_0(\eta_i,\eta_i)\ge c t_i^2\) by the symbol bound. For bad sites alone we have
+\[
+\mathcal B_0(Q_i,Q_i)\ge m_i^2(I-Cr).          \tag{5}
+\]
+Indeed expand around \(m_i q\). Drop the nonnegative quadratic remainder. In the linear term the self potential of \(q\) is a constant minus the other triangular potentials. Their gradients on the disk are uniformly bounded by packing and smooth kernel decay. The signed difference has total variation at most \(2m_i\) and mass zero.
+
+For any ordered pair involving a bad site at center distance \(d\), positivity and the mean-value theorem give a lower bound on its interaction of
+\[
+m_i m_j\{f(x_j-x_i)+h(x_j-x_i)-Cr(1+d)^{-6}\}.
+\]
+Indeed for \(d<\sigma\) use \(K>\sup|f|+2\) through \(2\sigma\), and for \(d\ge\sigma\) use the smooth derivative bound. The total error from these pairs and (5) is \(O(rD)\) by MESH (2), separation and bounded weights on \(G\), and \(\sum_{B}m_i\le CD\).
+
+On good pairs define the scalar correction
+\[
+U(x,R,S)=\mathcal B_x(Rq,Sq)-K(x),\qquad |x|\ge\sigma .
+\]
+Its smooth seminorms in MESH \S 3 are \(O(r)\), by differentiation under the integral using the size of the support and the total mass. This includes orientation derivatives. The off-diagonal good interactions for the comparison charges are exactly \(m_i m_j(f+h+U)\). Moreover, with \(U_*=\sum_{p\in A\setminus0}U(p,1,1)\),
+\[
+\sum_{i,j\in G}'m_i m_j U(x_j-x_i,R_i,R_j)
+                            =N U_*+O(rD).                        \tag{6}
+\]
+For unit weights this is MESH (6). Expand the weights using \(m_i-1\). The quadratic error is \(O(rD)\) by absolute row sums and (1) of MESH. In either linear term the row deviations from \(U_*\) cost \(O(rD)\) by Cauchy--Schwarz and MESH (6), using symmetry under interchange of sites. The constant part costs the same since \(\sum_G(m_i-1)=-\sum_B(m_i-1)=O(D)\).
+
+It remains to bound the shape errors on the good sites. For distinct good centers,
+\[
+|\mathcal B_{x_j-x_i}(\eta_i,\eta_j)|
+                    \le Cr^2 t_i t_j (1+|x_i-x_j|)^{-6}
+\]
+by (4) applied twice. This costs \(Cr^2\sum t_i^2\). In the linear term, add the good self contribution to the good off-diagonal contributions. The resulting sum is twice the pairing of \(\eta_i\) with
+\[
+m_i K*q_i(u)+\sum_{j\in G}'m_j(K*q_j)(x_i+u-x_j)
+\]
+summed over \(i\in G\). Subtract \(m_i\) times the full rotated triangular comparison potential centered there. This has zero pairing with \(\eta_i\). The self terms disappear exactly. The remaining smooth fields \(V_i\) have
+\[
+\sum_{G}\|V_i\|_{C^1(|u|\le\sigma/4)}^2\le CD. \tag{7}
+\]
+For unit weights apply the row estimate of MESH (6) to the off-site potentials in central coordinates. The bounded derivatives needed there follow by separation. For the weight errors at \(j\) use the majorant \(C(1+|x_i-x_j|)^{-6}\) with bounded row and column sums, and for the central weight error use the bounded reference row. This proves (7). By (4) the entire linear loss is bounded by \(Cr\sqrt{D\sum t_i^2}\), which is absorbed by half the good quadratic self term and \(Cr^2D\).
+
+\section{The strict defect bound}
+
+Combining these estimates and dropping the remaining positive shape cost gives
+\[
+E_{\widehat K}(Q)\ \ge\
+     I\sum_i m_i^2+\sum_{i,j}'m_i m_j(f+h)(x_j-x_i)+N U_*-CrD .
+\]
+On \(A\) the energy per cell is
+\(I+\widehat f(0)-f(0)+U_*\), by the two contact conditions and Poisson summation. Subtract \(N\) times this value and use (3). The result is
+\[
+\begin{aligned}
+ N(c_P(0)-c_A(0))
+   &\ge (I-f(0))\sum_i(m_i-1)^2+\mathcal G
+                  +\sum_{i,j}'m_i m_j h(x_i-x_j)-CrD\\
+   &\ge \tfrac12 D                                                  
+ \end{aligned} \tag{8}
+\]
+for all sufficiently small \(r\). The cutoff and all constants are fixed independently of the period.
+
+\section{A derivative bound without any lower bound on a reciprocal period}
+
+Let \(0\le\mu<\min(\lambda_P,\lambda_A)\), with \(\lambda_A<1\). Use \(Q,w\) at the current parameter, while keeping \(D,G,B,R_i\) fixed from parameter zero. We now prove
+\[
+N(c'_P(\mu)-c'_A(\mu))\ge -CD.             \tag{9}
+\]
+No estimates on the masses or angular distribution of the current charges at \(P\) will be needed.
+
+Take a fixed smooth cutoff \(0\le\theta\le1\) equal to zero for \(\alpha\le2\) and to one for \(\alpha\ge3\). Use the symbols
+\[
+s=\alpha-\mu,\qquad
+ j=\frac{\theta}{s^2}+\frac{1-\theta}{(1+\alpha)^2},\qquad
+ b=sj,\qquad l=1-s^2j .
+\]
+The first term is defined as zero on the support of \(1_{\alpha\le2}\), including when \(s=0\). We have \(j\asymp(1+\alpha)^{-2}\), \(0\le l\le1\), \(l\) smooth of compact support. On nonzero reciprocal vectors of \(A\) the symbols are \(1/s^2,1/s,0\), respectively.
+
+For a real zero-mass test measure \(Z\) on the disks of \(P\), formed from smooth volume and boundary densities, (1) implies
+\[
+\begin{aligned}
+ N c'_P&\ge \Phi_P(Q,Z)-N j(0),\\
+ \Phi_P(X,Z)&=E_j(X)+2E_b(X,Z)-E_l(Z).                            
+ \end{aligned} \tag{10}
+\]
+Indeed \(w\) vanishes on the disks so \(\int w\,dZ=0\). Thus \(E_b(Q,Z)\) equals the pairing of \(l(D_x)w\) with \(Z\), since on nonzero modes \(b\widehat Q=-(1-l)\widehat w\). Subtracting the right side from the left in (10) gives \(N\sum_{k\ne0}l|\widehat w-\widehat Z|^2\). This remains valid on resonant modes \(s=0\).
+
+For the triangular array at this parameter write \(q\) for the unit charge on the centered disk and \(\zeta=\partial_\mu q\). Both have dihedral symmetry and \(\zeta\) has mass zero. They give equality in (10) for \(A\). More importantly the periodic field
+\[
+j(D_x)q+b(D_x)\zeta=C_*:=j(0)+c'_A(\mu)
+                  \quad\text{on the centered disk}               \tag{11}
+\]
+is constant there. Here the symbols act on the full triangular array. Differentiate the nonzero-mode potential of (2), which equals \(c_A-w_A\), and add the zero mode \(j(0)\). The identities hold up to the circle by continuity of the potentials or by the differentiated resolvent.
+
+All constants needed from (11) are uniform. First \(c'_A\le\sum_{A^*\setminus0}s^{-2}\le C\) by \(|\widehat q|\le1\). Testing (11) with \(\zeta\) and applying Cauchy--Schwarz gives
+\[
+\sum_{A^*\setminus0}\frac{|\widehat\zeta|^2}{s}
+               \le \sum_{A^*\setminus0}\frac{|\widehat q|^2}{s^3}\le C.
+                                                                    \tag{12}
+\]
+Hence the single-disk \(\zeta\) has bounded \(H^{-1}(\mathbb R^2)\) norm by a fixed cutoff inside a cell. It acts uniformly on smooth tests there. The same is true of rotations and their angular derivatives, by transferring these derivatives to the test. In particular (4) applies to \(\zeta\). All off-site pairings between rotated copies of \(q,\zeta\) with kernels \(j,b,l\) satisfy the smooth seminorm bounds of MESH \S 3 at separation \(\sigma\). Indeed \(q\) has mass one, (12) controls \(\zeta\), and the kernels and their derivatives are uniformly rapidly decreasing away from zero. These remarks also apply to the \(C^2\)-valued off-site fields in (11).
+
+\section{Replacing the array and absorbing its field error}
+
+Use only the good centers, with \textbf{unit} weights. At each place the rotated pair \(R_i q,R_i\zeta\), with the center translated to \(x_i\). Denote the two resulting arrays by \(X,Z\), respectively. The symbol \(Z\) in (10) will mean this array. From MESH (6),
+\[
+\Phi_P(X,Z)=N\Phi_A(q,\zeta)+O(D).          \tag{13}
+\]
+For the off-diagonal part use the smooth ordered interactions just described. Their simultaneous orthogonal invariance follows from radial symbols and dihedral symmetry of the profiles. The self term has the same value at every site and is uniformly bounded. To see the latter, subtract the bounded reference off-diagonal sum from \(\Phi_A(q,\zeta)=c'_A+j(0)\). This avoids any separate estimate of the singular self cross term. There are at most \(CD\) omitted sites.
+
+Put \(\eta=Q-X\), of total mass \(\#B\), and \(W=j(D_x)X+b(D_x)Z\). We claim there is a function \(V\) on the full period torus with
+\[
+V=W-C_*\ \text{on every closed disk},\qquad
+                    \int(|V|^2+|\nabla V|^2+|\nabla^2 V|^2)\le CD. \tag{14}
+\]
+For each good site subtract the full reference field (11) centered and rotated there. The difference contains no self term, and is smooth on the ball of radius \(\sigma/4\). By the row bound of MESH (6), the sum of its squared \(C^2\) norms there is \(\le CD\). This comparison uses one copy of the reference orientation at every reference site. Multiply by fixed smooth cutoffs equal to one on the smaller disks, supported in these disjoint balls. Their sum has the asserted cost and agrees on all good disks by (11).
+
+The bad centers stay at distance at least \(\sigma\) from good centers. On their \(\sigma/3\)-neighborhood the \(C^2\) norm of \(W-C_*\) is uniformly bounded by packing, smooth kernel decay and (12). Choose a periodic cutoff equal to one on the bad disks, supported in this neighborhood, with uniformly bounded first two derivatives. For example convolve the indicator of their centers' \(\sigma/5\)-neighborhood with a smooth unit-mass bump of radius \(\sigma/20\). The support area per period is at most \(C\#B\). Multiply the field there by this cutoff and add it to the good contributions. This proves (14) without any separation requirement among bad sites.
+
+Since \(\eta\) is supported on the disks, Sobolev duality for \(j\asymp(1+\alpha)^{-2}\) gives
+\[
+\left|\int W\,d\eta-C_*\#B\right|
+       =\left|\int V\,d\eta\right|
+       \le E_j(\eta)^{1/2}
+           \left(N\sum_k j(k)^{-1}|\widehat V(k)|^2\right)^{1/2}
+       \le C\sqrt{D E_j(\eta)} .
+\]
+The Fourier norm here includes the constant mode and its comparison to (14) is independent of the periods. Expanding \(\Phi_P(Q,Z)\) leaves the constant part (13), twice this field pairing, and the positive quadratic term \(E_j(\eta)\). Completing the square costs at most \(CD\). Using (10) at \(P\) and its equality at \(A\) proves (9).
+
+\section{Conclusion}
+
+For \(\lambda_P\ge\lambda_A\), (1), (8) and (9) give
+\[
+\lambda_P^{-1}\ge c_P(\lambda_A-)
+  \ge \lambda_A^{-1}+\big(\tfrac12-C\lambda_A\big)D/N .
+\]
+The factor is at least \(1/4\) for all sufficiently small \(r\), independently of the pattern. Thus \(D=0\) and the eigenvalues agree. At zero defect all weights are one, all distinct squared distances are in \(\ell^2\mathbb N_{>0}\), and (3) of MESH gives \(\psi*\mu_P=1\). Its \S 2 forces the full triangular lattice after a rigid motion. Conversely taking any period cell of this lattice preserves the first eigenvalue, for example by lifting the strictly positive ground state. If \(\lambda_P<\lambda_A\), integrate (9) up to \(\lambda_P\) instead. From (8) and the same choice of radii,
+\[
+\lambda_P^{-1}\ge c_A(\lambda_P)+D/(4N)
+       \ge\lambda_A^{-1}-C_1(\lambda_A-\lambda_P)+D/(4N),
+\]
+where \(C_1\) is the uniform bound for \(c'_A\) from \S 5. Shrink the radius range to have \(C_1\lambda_A^2\le1\). The identity
+\(\lambda_A-\lambda_P=\lambda_A\lambda_P(\lambda_P^{-1}-\lambda_A^{-1})\)
+gives the asserted quantitative bound since \(D\ge D_0(P,\Gamma)\).
+
+\part{Periodic Comparison Lemma and Flat-Mesh Rigidity}
+Use \(A=\ell \Lambda\) of covolume one, with \(\Lambda\) the unit triangular lattice and \(\ell^2=2/\sqrt3\). Periodic sums take one initial point in a cell of area \(N\), and the second point in the entire lift to the plane. Primes exclude only the same point in the same copy. Integrals without a specified domain use one cell. All bounds below are independent of the period lattice and motif.
+
+\section{The defect}
+
+Use \(K,f\) from LP with any fixed cutoff there. Fix \(0<\sigma<\ell/20\) so small that for \(|x|\le2\sigma\) the kernel \(K(x)\) exceeds \(\sup|f|+2\). On \(x\ne0\) put
+\[
+h(x)=
+ \begin{cases}
+ 1,& |x|<\sigma,\\
+ K(x)-f(x),&|x|\ge\sigma.
+ \end{cases}
+\]
+Let \(P=\{x_i\}\) be any periodic point set of density one. Give its points periodic weights \(m_i\ge0,\ \sum_i m_i=N\). Define
+\[
+\begin{aligned}
+ D={}&\sum_i(m_i-1)^2+\mathcal G+
+       \sum_{i,j}'m_i m_j h(x_i-x_j),\\
+ \mathcal G={}&\sum_{i,j}m_i m_j f(x_i-x_j)-N\widehat f(0).
+ \end{aligned} \tag{1}
+\]
+The second sum includes the diagonal. In fact with \(\mu_m=\sum m_i\delta_{x_i}\) and Fourier coefficients on the torus normalized by its area,
+\[
+\mathcal G=N\sum_{k\ne0}\widehat f(k)|\widehat\mu_m(k)|^2\ge0 .
+\]
+The physical and Fourier contact conditions give \(\sum_{p\in A} f(p)=\widehat f(0)\).
+
+Call a point bad if \(|m_i-1|>1/2\) or if it has a different point at distance less than \(\sigma\). Write \(B\) for these points and \(G\) for all others. Every point of \(G\) is separated from \textbf{all} other points by at least \(\sigma\). Then
+\[
+\#B+\sum_{i\in B}m_i^2
+ +\sum_{i,j\in B}m_i m_j(1+|x_i-x_j|)^{-6}\le CD.               \tag{2}
+\]
+First discard the points failing the weight test. Their count and squared mass sum are \(O(D)\). Among the rest, the total count of ordered close pairs is \(O(D)\) by \(h=1\). The points still uncounted that have a close neighbor in the first discard are mutually separated. Packing bounds their count by a constant times the first discard. To see the last estimate, take squares of diameter below \(\sigma\). Each square's bad mass squared is bounded by its sum of bad squared weights plus its off-diagonal close-pair term. Sum the interactions of square masses using \(2uv\le u^2+v^2\) and summability of the square weights. For a grid incommensurate with the period one may first average over an expanding plane square, then pass to the limit. To justify this, replace the spatial weight by its restriction to distance at most \(L\). All squares used are within a fixed enlargement of the averaging square and the row bound is independent of \(L\). For each fixed \(L\), periodic averages converge to the corresponding cell averages. Increase \(L\) to infinity. This argument also gives the convolution estimate used next.
+
+Take a Schwartz function \(\psi\ge0\), of integral one, with \(\psi(0)>0\) and Fourier support in a sufficiently small ball about zero. One can use the squared modulus of the inverse transform of a smooth nonnegative bump and normalize. Require the support to avoid all nonzero dual vectors of \(A\), and \(\widehat f\) bounded below there by a positive constant. Write \(\mu_G=\sum_{i\in G}\delta_{x_i}\). Then
+\[
+\int|\psi*\mu_G-1|^2\le CD .                   \tag{3}
+\]
+For \(\mu_m\) this follows from the Gram term. To remove the bad points, use (2) with the rapidly decaying autocorrelation of \(\psi\). On \(G\) the weight differences cost at most \(C\sum_i(m_i-1)^2\) by separation and summable absolute row bounds.
+
+\section{Identification of the local limit and control of area}
+
+A separated set \(Y\) containing 0, with all distinct squared distances in \(\ell^2\mathbb N_{>0}\) and \(\psi*\mu_Y=1\) on the plane, is a rotation of \(A\). Indeed integration over expanding disks shows density one. The boundary error is \(O(R+1)\) on a radius \(R\) disk, by counting points in the symmetric difference with each translate using packing, then integrating the rapidly decaying translation weight. In particular \(Y\) spans the plane. The group generated by \(Y/\ell\) is a lattice. Polarization makes twice every scalar product integral, so two independent points place the group inside a lattice. Expansion shows that every squared length in the group is integral. Its shortest vector has length at least one. Choose a shortest vector as first basis vector and reduce the second modulo it to have parallel component at most half that length. Then the area is at least \(\sqrt3/2\), with equality only for a triangular basis. Restoring the scale, the containing lattice has area at least one. Density forces equality. Its convolution with \(\psi\) equals one by Poisson summation. Positivity at zero and nonnegativity everywhere exclude any missing point.
+
+Fix a small tolerance, sufficient to ensure the mesh properties below. Apart from at most \(CD\) points \(F\subset G\), the set \(G\) through radius \(5\ell\) about each of its sites matches a rotated copy of \(A\) within this tolerance in both directions. A matched partner may be just outside the radius. To prove this, require small local squared error in (3) and small total pair slack of \(G\) on a sufficiently large fixed ball. Such a test implies matching. Otherwise, take failing centers, increase the ball radii to infinity and decrease the errors to zero. After centering, separation gives a locally convergent subsequence. Packing gives uniform convolution tails. Since weights on \(G\) are at least \(1/2\), all distinct limiting distances are zeros of \(K-f\). The jump in \(h\) near \(\sigma\) is harmless by the choice of \(\sigma\). The preceding paragraph gives a full limiting lattice, a contradiction. At fixed radius each pair and each integration point are counted a bounded number of times by separation. This bounds the number failing the test.
+
+As in DEFECTS \S 2, use all six nearly equilateral triangles at each passing site, counted once. Their other vertices are consecutive near neighbors. All their edges are within a fixed small tolerance of \(\ell\), inside the quadratic contact interval. Their closed circumdisks have no other \(G\)-points by the strict gap for the triangular lattice. Consequently the triangles have disjoint interiors, for instance by lifting to strict lower faces of the paraboloid. The construction is periodic on the lift. Every boundary edge has both endpoints in \(F\). No site of \(G\) can lie in a triangle except as a vertex. Point degrees are bounded. For the union \(\Omega\), edge lengths \(l_e\), and the counts per period,
+\[
+\#\{\text{triangles}\}=2N+O(D),\qquad
+ \#\{\text{boundary edges}\}+\sum_e(l_e-\ell)^2\le CD .         \tag{4}
+\]
+The triangle count follows by incidence. The squared length estimate follows from (1) and the positive curvature at first contact.
+
+In the complement of \(\Omega\), the area within a fixed large distance of \(F\) is \(O(D)\). Outside that neighborhood all points of \(G\) are far away since every passing vertex is separated from the complement by the boundary when a path exits the mesh. More precisely, a segment to any such vertex meets a boundary edge with an endpoint within \(2\ell\) of the intersection. Thus (3) and the uniform packing tail imply the remaining area is \(O(D)\), by choosing the distance large enough to give \(\psi*\mu_G\le1/2\). This works also for empty mesh. It follows that the triangle areas add to \(N+O(D)\). At side length \(\ell\) each area is \(1/2\), and its derivative in each edge is \(1/(3\ell)\) by symmetry and scaling. Taylor expansion, (4) and the boundary count yield
+\[
+\left|\sum_e(l_e-\ell)\right|\le CD.       \tag{5}
+\]
+This estimate allows nonzero pressure in the comparisons.
+
+\section{Smooth ordered interactions with local orientations}
+
+Assign each passing vertex a rotation \(R_i\) modulo rotations through multiples of \(\pi/3\). Identify the plane with the complex numbers, take the sixth powers of the six incident unit directions, and use the argument of their sum divided by six. Choose the reference lattice with one edge horizontal. This rule is smooth in a neighborhood of the regular star and respects reflections. Use any rotation on \(F\), periodically. It is convenient to allow orthogonal matrices modulo the dihedral symmetry group of \(A\), which gives the same set of orientations.
+
+Consider a scalar interaction \(U(x,R,S)\), smooth for \(|x|\ge\sigma\), depending only on these orientations and unchanged under
+\((x,R,S)\mapsto(Ox,OR,OS)\) for \(O\in O(2)\). Suppose its derivatives of orders zero through two in all arguments decay faster than any power of \(|x|\), uniformly. Put
+\[
+u_i=\sum_{j\in G}' U(x_j-x_i,R_i,R_j),\qquad
+ u_*=\sum_{p\in A\setminus0}U(p,1,1).
+\]
+Then
+\[
+\sum_{i\in G}|u_i-u_*|^2\le CD,\qquad
+       \left|\sum_{i\in G}u_i-Nu_*\right|\le CD .               \tag{6}
+\]
+Constants use only fixed decay seminorms. If all seminorms used are \(O(\delta)\), the first bound acquires \(\delta^2\), the second \(\delta\). The first estimate also holds for rows valued in a normed function space in the coordinates of the central star. For example one may compare potentials on \(|z|\le\sigma/4\) in the \(C^2\) norm, taking the actual field at \(x_i+R_i z\) and the reference field at \(z\). In this usage one takes the same axes in both fields and the norm is invariant under dihedral changes of axes. The reference row must be dihedrally symmetric.
+
+Here is a proof using only local edge lengths. Extend through a small collar and cut off smoothly below \(\sigma\), or assume as in the application that the kernel is already smooth down to \(\sigma/2\). The extension is immaterial on actual pairs. Decompose by a smooth radial partition into scales \(L=1,2,4,\ldots\), where the \(L\)-th term vanishes for \(|x|>2L\) and, except at \(L=1\), for \(|x|<L/2\). On the whole plane its \(C^2\) norm is at most \(C_b L^{-b}\) for every fixed \(b\). For \(L=1\) use only a bounded extension. We record polynomial losses in \(L\) without optimization.
+
+Exclude origins within \(10^4 L\) of \(F\). By separation there are \(O(L^2D)\) such origins. Each row, including the reference, has norm \(O(C_b L^{2-b})\). All other origins have a full triangular chart. For clarity, a disk of radius \(2000L\) around the origin lies in the mesh without failed vertices. Its triangles develop into the regular tessellation by edge adjacency. This gives a single-valued local homeomorphism, since each vertex has exactly six triangles. One can continue across edges and around vertices, and subdivide a contracting homotopy into these local neighborhoods. Both the affine slopes and their local inverse slopes have norm below two. A reference radius of length \(500L\) therefore lifts by continuation within the disk, uniquely from the given center. The resulting inverse branch is continuous by local uniqueness along each compact segment. A physical radial segment of length at most \(200L\) develops within this branch and hence is recovered by it. This is the chart argument of DEFECTS \S 3. In particular it suffices to sum over the fixed reference vertices \(|p|\le 5L\), excluding zero, for the cutoff row. All actual pairs contributing to the row occur there.
+
+Use the reference edge errors \(d_e=l_e-\ell\) of triangles in the chart through radius \(40L\). Each row is the restriction of a smooth expression in these errors near zero, with first and second derivatives bounded by \(C_b L^{C-b}\) for an absolute exponent \(C\). The extension must only agree on actual compatible lengths. The following explicit construction also proves the polynomial bound.
+
+\begin{itemize}
+\item Fix a root triangle at the center with one edge along a fixed direction. For each needed vertex follow a fixed adjacent-face path to its star, using at most \(O(L^2)\) faces. Such paths exist by following a segment and resolving vertex ties. Reconstruct the faces using their edge lengths and oriented angles given by the cosine law. On a fixed small box of length errors the first two derivatives of each face angle are bounded.
+\item Along this path directions are sums of face angles up to fixed constants, and positions are sums of length times unit direction. Differentiating through order two thus costs at most a fixed polynomial in \(L\), including for incompatible intermediate lengths. Compute each endpoint orientation from its own six rays around the arriving face. These rays have sixth powers uniformly close to one another in the small error box, regardless of the common direction. Orientation derivatives are again polynomially bounded. Compatible data reproduce the true pair up to a rigid motion.
+\item Sum the \(O(L^2)\) cutoff interactions. For scalar rows average the expression over the dihedral group of the centered reference lattice. This preserves every compatible value and ensures exact dihedral symmetry of the differential at zero.
+\end{itemize}
+
+Taylor's formula now bounds the squared row error by \(C_b^2 L^{C-2b}\sum d_e^2\) in this patch. The scalar remainder after the linear term is at most \(C_b L^{C-b}\sum d_e^2\), increasing \(C\) if necessary. Every edge is in \(O(L^2)\) patches. Together with the excluded rows this proves the first bound at each scale with polynomial loss. Sum the square roots by the triangle inequality, choosing \(b\) sufficiently large.
+
+For the scalar linear term the coefficient at a given reference edge is independent of the choice of chart by the averaging. Sum these coefficients over all translated reference origins. The result is constant over all undirected edges, by translation and dihedral symmetry, and bounded by \(C_b L^{C-b}\). A physical edge farther than \(3\cdot10^4 L\) from \(F\) receives exactly this sum. Indeed the chart about either endpoint contains all contributing origins, their patches agree on overlaps up to lattice isometry, and every reference origin in range lifts uniquely. All these origins pass the exclusion. For the remaining \(O(L^2 D)\) edges the same polynomial absolute bound holds by finite overlap. Replace their coefficients by the common one at cost \(O(C_b L^{C-b}D)\) since every error is bounded. Equation (5) controls the resulting linear term. The excluded rows and the difference \(\#G-N\) cost the same. Summing in \(L\) proves (6).
+
+\part{Certified Planar Logarithmic Minorant}
+Use the Fourier phase \(-2\pi i x\cdot\xi\), the triangular lattice \(\Lambda\) of spacing one, \(a=\sqrt3/2,\ \lambda=\pi/a\) and \(A=a^{-1/2}\Lambda\) of area one. For a radial function let \(s=a|x|^2\), and likewise \(s=a|\xi|^2\) on the dual side. Define the Fourier operator \({\cal T}\) in this convention so that \({\cal T}(e^{-ts})=(\lambda/t)e^{-\lambda^2 s/t}\).
+
+Fix \(0<\epsilon\le2^{-10}\) and a smooth cutoff \(\chi\) on the nonnegative half-line, valued in \([0,1]\), one on \([0,1/2]\) and zero on \([1,\infty)\). Put
+\[
+P_0(s)=E_1(\lambda s)=\int_\lambda^\infty e^{-ts}dt/t,\qquad
+ P_1(s)=\frac{-e^{-\lambda s}}{\lambda(s+\epsilon\chi(s/\epsilon))},\qquad
+ K=\frac{P_0-{\cal T}P_1}{4\pi}.
+\]
+The function \(K\) has the singularity \(-\log|x|/(2\pi)\) plus a smooth function near zero, and decays rapidly at infinity with all derivatives. Its Fourier transform is positive and satisfies
+\[
+\widehat K=\frac1{4\pi}\left(\frac{1-e^{-\lambda s}}{\lambda s}-P_1(s)\right)
+         \le\frac{1}{4\pi^2|\xi|^2}\quad(\xi\ne0),
+\]
+with equality for \(s\ge\epsilon\). Indeed transform inside the integral for \(P_0\) using absolute integrability.
+
+\textbf{Claim.} There is a radial Schwartz function \(f\) such that \(K-f\ge0\) off zero, \(\widehat f\ge0\) everywhere. The two residuals vanish on all nonzero vectors of \(A,A^*\) respectively. In both cases their complete zero set is given by \(s\in\mathcal N\), the positive integers with residues
+\[
+0,1,3,4,7,9,12,13,16,19,21,25,27,28,31
+                       \pmod {36}.
+\]
+Both residuals have strictly positive second derivative in \(s\) at one. In particular squared distance \(2\) in the spacing-one normalization is excluded, and \(\widehat f>0\) on \(0\le s<1\). The spatial residual is independent of \(\epsilon,\chi\). On every compact subset of \(0\le s<1\) the spectral lower bound is uniform in these choices.
+
+\section{Infinite interpolation}
+
+Use MORSE \S \S 2--5 with its Gaussian columns, data coordinates, \(h=.34\pi,\ H=.54\pi\), and fixed matrix bounds (M2). The only sources now are \(F_j=10P_j\). Solve for \(g_0,g_1\) exactly as there, with
+\[
+f=(g_0+{\cal T}g_1-{\cal T}F_1)/(40\pi).
+\]
+The two normalized residuals (M1) are \(40\pi e^{hs}(K-f)\) and \(40\pi e^{hs}\widehat f\). The cutoff on \(P_1\) does not affect any of the positive contact data, so the interpolants \(g_j\) are independent of it. No pressure equation or equality at the dual origin is used.
+
+For \(s\ge1\), the two damped sources \(e^{hs}F_j\) and their first two derivatives are bounded in absolute value by \(100 e^{-(\lambda-h)(s-1)}\). Indeed their unsigned densities are \(10/t,10/\lambda\) for \(t\ge\lambda\). Bound the two by \(10/\lambda\) and integrate with weights \(1,t,t^2\) at \(s=1\). This proves the required tail target norm \(<10^{-18}\) in (M2) by the same geometric estimate. The verifier below bounds the fast coefficient sum per side by 5, \(.024<\gamma<.025\), and the spectral mass per side by 150. Thus the contraction bound of MORSE \S 4 applies, with the same correction bound (M3). The infinite series and transforms are Schwartz, as is \(P_1\).
+
+At \(s\ge21\), after excluding the direct slowly damped term \(\gamma P\), the remaining normalized second derivative divided by 2 has magnitude less than .0003. The finite wave part contributes less than .0001 by the verifier. The source and (M3) each contribute less than .0001 by their bounds above. The double zeros and \(.024\cdot.054>.0003\) then give strict positivity away from \(\mathcal N\) and quadratic contact at those nodes, by MORSE \S 5.
+
+\section{Reproducible finite bounds}
+
+Run the following from this directory with Python 3 and assertions enabled.
+
+\begin{verbatim}
+python3 -B scripts/norms.py
+python3 -B log_lp.py
+\end{verbatim}
+
+The second command uses log\_lp.py, the fixed dyadic matrices in arith.py and the fit and radial arithmetic from morse.py. It supplies the two sources above in place of the Morse sources. There is no parameter interpolation. All asserted bounds use integer interval endpoints before any decimal display. The output is in \texttt{scripts/log\_lp.py} output.
+
+For \(s\ge2^{-10}\), put \(x=\lambda s,\ b=e^{-x}\). Let \(M_{j,k}\) be the unsigned source moment before multiplication by 10, inserting \(t^k\) in its Laplace integral. Thus \(M_{0,0}=E_1(x)\), \(M_{1,0}=b/x\), and
+\[
+sM_{j,k+1}=b\lambda^k+(k+j)M_{j,k}.
+\]
+This follows by integration by parts. To enclose \(E_1(x)\), set
+\[
+I_n=\int_0^\infty e^{-t}\frac{t^n}{(x+t)^{n+1}}dt,\qquad
+ J_n=\int_0^\infty e^{-t}\left(\frac{t}{x+t}\right)^n dt.
+\]
+Then \(I_0=e^x E_1(x)\), \(J_n-J_{n+1}=xI_n\), \(J_0=1\), and \(J_n=n(I_{n-1}-I_n)\) for \(n\ge1\) by integration by parts. Consequently
+\[
+r_n=I_n/I_{n-1}=\frac{n}{x+2n+1-(n+1)r_{n+1}},\qquad
+                 E_1(x)=b/(x+1-r_1).
+\]
+Use the rigorous starting enclosure \(0\le r_{n+1}\le1\). The number of backward steps affects precision only.
+
+The cells on both sides partition \([2^{-10},7/8]\), then use centers \(j/4\) for \(4\le j\le84\) with radius \(1/8\). Thus every contact in the range is a center. For center \(c\) and radius \(r\), \(7r\le r_0=c-2^{-11}\). The sum of source Taylor coefficients in absolute value weighted by \(r_0^k\) is at most \(6000\), by evaluating the damped uncut Laplace integrals at \(s=2^{-11}\) and using \(10\cdot 2^{11}/\lambda<6000\). One uses the uncut analytic extension for this estimate only. For a contact put \(m=2\), otherwise \(m=0\). After deleting the first \(m\) terms and dividing by the offset to power \(m\), the degree-20 truncation costs less than \(10^{-10}r^{-m}\) by
+\[
+6000/7^{21}+150e^{13/8}(13/8)^{21}/21!<10^{-10}.
+\]
+The evaluation of the Taylor coefficients by enclosed dot products and (M3) for the remaining infinite correction are precisely those of MORSE \S \S 6--7. At a contact apply (M3) to the divided difference using the vanishing true jets. Horner interval evaluation with bisection certifies all 132 original cells per side. Each side used 152 final intervals. The smallest lower bounds exceed \(8.63\cdot10^{-6}\) and \(9.66\cdot10^{-6}\).
+
+Finally at \(s=2^{-10}\) both normalized residuals exceed 10. For smaller \(s\), the normalized spectral terms excluding the source have derivative at most \(150\cdot13+1\) by (M3). The primal source increases as \(s\) decreases. Thus the primal inequality extends down to zero. On the dual side the normalized positive source contribution for \(s\le2^{-10}\) is at least \(10e^{-\lambda/1024}/(2\lambda/1024)>1000\). The remaining terms are bounded in magnitude by 151. This proves the claim.
+
+\part{Supporting Outward-Rounded Spectral Operator Framework}
+\section{Result}
+
+Use the ordinary radial Morse potential
+\[
+V_\alpha(r)=e^{2\alpha(1-r)}-2e^{\alpha(1-r)} .
+\]
+For every \(4.14\le\alpha\le8\), exact unconstrained planar minimizers exist for every particle count. The energy above the triangular bulk energy is of order \(\sqrt N\). The two-sided estimate (6) in DEFECTS holds at the equilibrium spacing. In particular every sequence of exact minimizers admits particle-centered, unscaled, locally weak convergence on a subsequence to a rotated triangular lattice. The same local conclusion holds with \(o(N)\) energy excess. The full period group of the limit is that lattice. The proof gives the perturbation result of DEFECTS with the modification for bounded cores in \S 8 below.
+
+The integer cover uses the modulo-36 Gaussian method of the earlier Mie contribution PC-6135 \#6981. The present implementation treats the two incomplete Morse transforms directly. It uses all 14 nonzero residues and a new period-72 factor on each finite basis function. We include the infinite interpolation argument and all estimates needed to use the finite computations.
+
+In the unit triangular lattice \(\Lambda\) of DEFECTS set
+\[
+D_j(A)=\tfrac16\sum_{p\in\Lambda\setminus0}|p|e^{-jA(|p|-1)},
+ \quad W(r)=D_1 e^{2A(1-r)}-2D_2 e^{A(1-r)},\qquad 4\le A\le8 .
+\]
+Then \(\sum_{p\ne0}|p|W'(|p|)=0\). We have \(1\le D_2\le D_1\), \(D_1<1.14,\ D_2<1.01\), using monotonicity and the sum at \(A=4\). In the verifier the exact multiplicities through squared length 400 use indices from \(-25\) to 25 since \(i^2+ij+j^2\ge3\max(i^2,j^2)/4\). Beyond that radius the number in \(m\le r<m+1\) is at most \(4(m+3/2)^2\) by disjoint half-unit disks. The sum of these bounds times \((m+1)e^{-4(m-1)}/6\) for \(m\ge20\) is below \(10^{-25}\) by a geometric bound. Put \(K=D_1/D_2,\ \alpha=A+\log K\). Then
+\[
+V_\alpha(Ar/\alpha)=(D_1/D_2^2)\,W(r).
+\]
+Continuity and the two endpoint inequalities show that the asserted \(\alpha\)-interval is covered.
+
+\section{Coordinates and targets}
+
+Write \(a=\sqrt3/2,\ \lambda=\pi/a\). Work in coordinates of the covolume-one lattice \(a^{-1/2}\Lambda\), putting \(s=a|x|^2\) and also \(s=a|\xi|^2\) on the Fourier side. Use the Fourier phase \(-2\pi i x\cdot\xi\). The radial transform \({\cal F}\) sends \(e^{-ts}\) to \((\lambda/t)e^{-\lambda^2 s/t}\) for \(\Re t>0\) and squares to the identity. The lattice dual is a rotation of the lattice.
+
+For \(B=A,2A\) define
+\[
+f_{B0}(s)=\frac{B e^B}{2\sqrt\pi}\int_\lambda^\infty
+      t^{-3/2} e^{-B^2/(4t)-st}\,dt,\qquad
+ f_{B1}(s)=-\frac{B e^B}{2\sqrt\pi\lambda^2}\int_\lambda^\infty
+      t^{1/2} e^{-(s+B^2/(4\lambda^2))t}\,dt .
+\]
+Then \(e^{B(1-\sqrt s)}=f_{B0}-{\cal F}f_{B1}\). This follows by splitting the elementary Gaussian subordination integral at \(\lambda\) and inverting \(t\) on the lower interval. The full integral identity also follows by the substitution \(u=B/(2\sqrt t)\) and differentiation of the integral of \(\exp(-u^2-c^2/u^2)\) in \(c\ge0\), using \(u\mapsto c/u\). Let \(F_j=D_1 f_{2A,j}-2D_2 f_{A,j}\).
+
+We construct \(g_0,g_1\) to make
+\[
+R_j=(-1)^j e^{hs}(F_j-g_j-{\cal F}g_{1-j}),\quad
+                    h=.34\pi,\quad H=.54\pi                         \tag{M1}
+\]
+positive at \(s>0\) except for double zeros on
+\[
+\mathcal N=(I+36\mathbb Z)\cap\mathbb N_{>0},\qquad
+ I=(0,1,3,4,7,9,12,13,16,19,21,25,27,28,31).
+\]
+Checking \(i^2+ij+j^2\bmod36\) on the 36 by 36 residue square gives precisely \(I\). Define \(f=g_0+{\cal F}g_1-{\cal F}F_1\). Then the two undamped quantities are \(W(\sqrt s)-f\) and \({\cal F}f\), respectively. We first certify the spatial inequality for \(s\ge1/4\).
+
+\section{Finite interpolation}
+
+Set \(\kappa=\pi/36\) and
+\[
+P(s)=\prod_{m\in I}(2\sin\kappa(s-m))^2,\qquad
+ P(n+z)=Q_n z^2(1+D_n^*z+O(z^2)).
+\]
+Here \(Q_n>0\) and \(D_n^*=\sum_{m\in I,\ m\not\equiv n}2\kappa\cot\kappa(n-m)\) are periodic. Use the two coordinate data at a contact
+\[
+{\cal J}_{n,b}(u)=\frac{e^{bn}}{Q_n}
+                (u(n),u'(n)+(b-D_n^*)u(n)).
+\]
+For each \(m\in I\) use two finite columns
+\[
+C_{m,0}=\kappa^2 P(s)\csc^2\!\big(\kappa(s-m)\big)
+       \cos^2\!\big(\kappa(s-m)/2\big),\qquad
+ C_{m,1}=\kappa P(s)\cot\!\big(\kappa(s-m)\big)
+       \cos^2\!\big(\kappa(s-m)/2\big).
+\]
+Apparent poles are removable. These are trigonometric polynomials with frequencies \(e^{i\pi t s}\), \(t=j/36,\ |j|\le31\). For the columns multiplied by \(e^{-Hs}\) the \(H\)-coordinate data are the two unit vectors at \(m\) and its translates by 72. They vanish at all other contacts, including \(m+36\). For infinite columns use
+\[
+U_{n,k}=P(s)/(s-n)^{2-k},
+       \qquad n\in\mathcal N,\ n\ge36,\quad k=0,1 .
+\]
+With damping \(e^{-hs}\) their \(h\)-coordinate data are unit vectors at \(n\) only.
+
+Write \(g_j\) as a finite-column sum with damping \(H\), plus \((-1)^{1+j}\gamma P\) and an infinite-column sum both with damping \(h\). The origin coefficients of the finite columns are fixed to \((m_*,0)\) on both sides. Define
+\[
+b_j=-\frac{e^h}{Q_1}(F_j'(1)+hF_j(1)),\qquad
+ m_*=\tfrac{11}{25}(b_0+b_1),\quad \gamma=\tfrac3{500}(b_0-b_1).
+\]
+These are choices of coefficients. The remaining equations require the expression in parentheses in (M1) to have zero value and derivative at every positive contact.
+
+For the finite approximation set the infinite coefficients to zero and solve the equations for \(I\setminus\{0\}\) using \(H\)-coordinates. The matrix \(R\) consists of the negative transformed coordinate data of the 28 free finite columns. The columns \(R_0,R_P\) are defined the same way from the fixed first column and the slowly damped \(P\). The solutions for the sum and difference of the two free coefficient vectors are
+\[
+(I-R)^{-1}(X_0+X_1+2m_*R_0),\qquad
+ (I+R)^{-1}(X_0-X_1+2\gamma R_P)
+\]
+with \(X_j=({\cal J}_{n,H}F_j)_{n\in I\setminus0}\). This is 'fit' in the verifier. Write \(R_j^0\) for (M1) at this finite approximation. Every damped direct spectral term uses exponent \(b-i\pi t-h\); the transformed term has multiplier \(\lambda/(b-i\pi t)\) and exponent \(\lambda^2/(b-i\pi t)-h\), for damping \(b=h,H\).
+
+\section{Infinite interpolation and its error}
+
+Use maximum over the two sides of the sum of absolute coefficients on each side. Here and below all decimals denoting bounds can be taken as rationals. The checks in 'norms.py' give the following bounds, with derivation below.
+\[
+\begin{array}{lr}
+ \|(I-R)^{-1}\|_1+\|(I+R)^{-1}\|_1 &<21\\
+ \|[R_0,\ R,\ R_P]\|_1 &<34\\
+ \text{maximum Fourier mass of one finite column}&<58\\
+ \text{maximum Fourier mass of one infinite column}&<119\\
+ \text{transformed infinite column to finite data}&<1500\\
+ \text{transformed infinite column to infinite data}&<10^{-8}\\
+ \text{transformed fast column to infinite data}&<7\cdot10^{-18}\\
+ \text{transformed slow }P\text{ to infinite data}&<10^{-9}.
+\end{array}                                                       \tag{M2}
+\]
+Finite matrix norms are column sums. Include damping before transformation. The last four bounds use finite data of damping \(H\) and infinite data of damping \(h\).
+
+For details write \(P=\sum_{l=-15}^{15}p_l e^{i\pi ls/18}\). The undamped \(U_{n,k}\) are Fourier integrals over \([-5/6,5/6]\). Subtract the vanishing constant and, for \(k=0\), linear terms at \(n\), and integrate the exponential remainder once or twice. In the two bins of absolute frequency from \((j-1)/18\) to \(j/18\), \(1\le j\le15\), the total variation is at most
+\[
+\frac{2\pi^2}{18^2}\sum_{l=j}^{15}(l-j+1/2)|p_l|,\qquad
+  \frac{2\pi}{18}\sum_{l=j}^{15}|p_l|
+\]
+for \(k=0,1\), respectively. This follows by integrating the linear weight \(l/18-t\) or the constant 1 on the positive bin and using symmetry. For unit mass in a bin ending at absolute frequency \(t\), let its damping be \(\pi k'\) and the data damping \(\pi v\). Its transformed contribution at \(n\) in the two coordinates together is at most
+\[
+\frac{1+\pi\,4/(3k')+|D_n^*|}{a k' Q_n}
+       \exp\!\left[-\pi n\left(\frac{4k'}{3((k')^2+t^2)}-v\right)\right].
+\]
+Indeed \(|4/(3(k'-it))-v|\le4/(3k')\) in the indicated ranges. Sum over the finite nodes or by a geometric series on each residue from 36 onward. For the slow \(P\), first evaluate the signed frequency sum at each of the first 15 tail nodes and use this absolute bound only from 72. These are the calculations in 'inv\_flux' and 'tail'.
+
+The finite solution below has absolute coefficient sums \(<150\) on the fast columns including the two fixed ones and \(.08<\gamma<.15\). For the direct fast columns the aliases in the infinite data have norm per column bounded by
+\[
+(1+H-h)e^{-72(H-h)}/(1-e^{-72(H-h)})<4\cdot10^{-20}.
+\]
+The infinite target data have norm \(<10^{-18}\). For instance \(|e^{hs}F_j(s)|\) with the component signs replaced by absolute values is below \(10^6\) at \(s=1/8\) by the integrals in \S 2. The multiplied derivative and second derivative at \(s\ge1\) are bounded by \(10^7 e^{-(\lambda-h)(s-1)}\), by retaining exponential decay beyond 1 and absorbing the derivative powers before 1. Use \(Q_n>.157,\ |D_n^*|<3\).
+
+Given an infinite coefficient vector of norm \(t_*\), solve the finite equations again. The finite change has norm at most \(21\cdot1500\,t_*\) by (M2). Update the infinite coefficients using the equations there, whose direct infinite-column block is the identity. This affine map has Lipschitz constant at most
+\[
+10^{-8}+21\cdot1500(7\cdot10^{-18}+4\cdot10^{-20})<10^{-7}.
+\]
+Its value at zero has norm at most \(10^{-18}+150(7\cdot10^{-18}+4\cdot10^{-20})+.15\cdot10^{-9}\). Consequently the exact solution exists with tail norm at most \(1.8\cdot10^{-10}\) and fast correction norm at most \(6\cdot10^{-6}\). The total Fourier masses before damping are finite. Gaussian damping and the transformed exponential decay justify termwise differentiation and the Schwartz bounds on all the interpolating functions on the plane. The same Schwartz bounds hold for \(F_1\) from its integral.
+
+For \(k=0,1,2\) the normalized error obeys
+\[
+\frac{|(R_j-R_j^0)^{(k)}(s)|}{k!}
+ \le \frac{1}{k!}\left[
+ 1.8\cdot10^{-10}\,119(3^k+3.5\cdot13^k)
+ +6\cdot10^{-6}\,58(3^ke^{-.62s}+2.2\cdot8^k e^{-1.10s})\right].
+                                                                    \tag{M3}
+\]
+This uses precisely the frequency limits \(5/6,31/36\) and multipliers of \S 3. In particular the least transformed fast decay after extracting \(e^{-hs}\) is \(\pi((4/3).54/(.54^2+(31/36)^2)-.34)>1.10\).
+
+\section{The origin and the infinite part of the real axis}
+
+Let \(L=a^{-1/2}\Lambda\). Poisson summation for \(f\) gives
+\[
+\sum_{x\in L} f(tx)=t^{-2}\sum_{y\in L^*}({\cal F}f)(y/t).
+\]
+Use the functions on the plane in this identity. The derivative on the left at one is zero by the definition of the \(D_j\) and the exact contact jets. All nonzero terms on the right have double zeros there. Differentiation gives \(({\cal F}f)(0)=0\), and then evaluation gives \(f(0)=-2e(W)\). This step requires neither of the positivity conclusions.
+
+On \(s\ge21\) let \(n\ge21\) be a nearest contact. Then
+\[
+P(s)\ge .054(s-n)^2 .
+\]
+In fact on each half of each gap between successive contacts the quotient is log-concave. The squared sines with no zeros there have concave logarithms. The remaining factor, after division, is a constant times a squared sinc. Its logarithmic second derivative is nonpositive by \(|\sin u|\le|u|\). The endpoint values are \(Q_n\) and the midpoint quotients checked as 'seam' in 'norms.py'.
+
+Remove \(\gamma P\) from \(R_j\). The remaining function still has zero value and derivative at \(n\). For \(s\ge21\) its second derivative divided by 2 has modulus less than \(.0032\). Indeed for the finite spectral part the bound is \(.003\) by 'basis', summing
+\(\frac12|u|\,|z|^2 e^{-21\Re z}\)
+over its waves \(u e^{-zs}\) other than the direct slowly damped term. The source term contributes less than \(10^{-4}\) by \S 4, and (M3) contributes less than \(10^{-4}\). As \(.08\cdot.054>.0032\), Taylor's theorem proves the required strict inequalities off the contacts and quadratic lower bounds there.
+
+Sections 6 and 7 certify the two bounded ranges \(1/4\le s\le21\) on side zero and \(0\le s\le21\) on side one, including all contacts. This suffices. Indeed the nonnegative Fourier transform implies \(|f(x)|\le f(0)\), and
+\[
+f(0)=-2e(W)\le2D_2\sum_{p\ne0}e^{-A(|p|-1)}
+                      \le12D_1D_2<14.
+\]
+For \(0\le s\le1/4\) the number \(u=e^{A(1-\sqrt s)}\) is at least \(e^2\), giving \(W(\sqrt s)\ge u^2-2.02u>35\).
+
+\section{Computing the finite data with enclosures}
+
+Use Python 3 with integer arithmetic and assertions enabled. Run the following commands from this directory.
+
+\begin{verbatim}
+python3 -B norms.py
+python3 -B morse.py
+\end{verbatim}
+
+The second command uses four local workers with the 'fork' start method. The recorded outputs are \texttt{scripts/norms.py} output and \texttt{scripts/morse.py} output. The diagnostic decimals have no role in the positivity checks. The interval endpoint comparisons precede conversion to floats.
+
+arith.py uses dyadic endpoints of denominator \(2^{192}\). It applies directed integer division, integer square roots and Cartesian complex intervals. Machin's formula for \(\pi\) uses alternating remainders. The series for \(2\operatorname{arctanh}(1/3)=\log2\) has remainder at most the next numerator power times 2. Exponentials reduce by integer multiples of \((\log2)/64\) and the small argument is checked to have modulus at most \(1/40\). The tail is less than \(1/16\) of the last term in the 26th or 34th degree polynomial. Below \(-800\), or when scaling down more than 202 binary places after the reduction, one grid unit encloses the result with zero. Sines and cosines reduce by multiples of \(\pi/2\) to modulus at most \(4/5\), with error bounded by the last retained term. An interval argument uses the first derivative at its midpoint and a quadratic remainder, or the whole range. The matrix inversions use Gauss--Jordan elimination with every pivot interval excluding zero.
+
+For morse.py, let \(M_k\) denote the unsigned integral for \(f_{Bj}\) with an extra \(t^k\). Put
+\[
+u=s+B^2/(4\lambda^2),\qquad X=e^{B-\lambda u},\qquad
+ R(z)=e^{z^2}\operatorname{erfc}(z).
+\]
+On side zero set \(x=\sqrt{\lambda s},\ y=B/(2\sqrt\lambda)\). The formulas in 'moments' are
+\[
+\begin{aligned}
+ M_0&=\tfrac X2\big(R(x-y)-R(x+y)\big),\\
+ M_1&=\tfrac{BX}{4\sqrt s}\big(R(x-y)+R(x+y)\big),\\
+ s M_{k+1}&=(k-1/2)M_k+\tfrac{B^2}4 M_{k-1}
+                       +\tfrac{BX}{2\sqrt\pi}\lambda^{k-1/2}\quad(k\ge1).
+\end{aligned}
+\]
+The first two identities follow by differentiation in the lower endpoint \(\lambda\) and the limit at infinity. The recursion integrates the derivative of \(t^{k-1/2}e^{-B^2/(4t)-st}\). On side one set \(v=\sqrt{\lambda u},\ c=BX/(2\sqrt\pi\lambda^2)\). Direct integration by parts gives
+\[
+M_0=c\big(v+\tfrac{\sqrt\pi}{2}R(v)\big)/u^{3/2},
+ \qquad uM_{k+1}=(k+3/2)M_k+c\lambda^{k+3/2}\quad(k\ge0).
+\]
+
+The function 'mills' uses reflection \(R(-z)=2e^{z^2}-R(z)\). For \(|z|<3\) it can use
+\[
+R(z)=e^{z^2}-\tfrac2{\sqrt\pi}
+                \sum_{k\ge0}\frac{2^k z^{2k+1}}{(2k+1)!!}.
+\]
+The power series follows from the first-order differential equation, and the tail after \(k=95\) is smaller than that last term by the ratio test. For \(z>2\), the integrals \(I_n=\int_0^\infty t^n e^{-2zt-t^2}\,dt\) satisfy
+\[
+I_n/I_{n-1}=(n/2)/(z+I_{n+1}/I_n),\qquad
+ R(z)=1/\big(\sqrt\pi(z+I_1/I_0)\big).
+\]
+Start the backward recursion with the final inverse denominator in \([0,1/z]\) and enclose all 96 steps.
+
+The finite spectral coefficients and exponential Taylor coefficients are multiplied using real dot products. Pair the real and negated imaginary parts of the first vector with the real and imaginary parts of the second. For midpoint vectors \(w,x\), the correction to their dot product is bounded by
+\[
+\|{\rm rad}(w)\|_1\|x\|_\infty+2\cdot10^6\|{\rm rad}(x)\|_\infty .
+\]
+Here the last multiplier bounds the real-coordinate one-norm of the true spectral vector. The verified complex absolute sum is below 2000 on both sides.
+
+\section{Certifying the continuous parameter and radius intervals}
+
+\textbf{Interpolation in \(A\).} Take \(N_c=112\) and \(A_j=6+2\cos\theta_j\) for \(\theta_j=(2j+1)\pi/(2N_c)\), \(0\le j<N_c\). We interpolate each of the following functions of \(A\).
+
+\begin{itemize}
+\item The fast coefficients, \(\gamma\) and real and imaginary spectral coordinates of the finite approximation.
+\item For each fixed real offset \(x\) in a radial cell centered at \(c\), the function
+\end{itemize}
+\[
+G(A,x)=x^{-m}\left(R_j^0(c+x)-
+       \sum_{l=0}^{m-1}\frac{(R_j^0)^{(l)}(c)}{l!}x^l\right).           \tag{M4}
+\]
+Here \(j\) denotes the side, \(m=2\) at a positive contact center, \(m=1\) at the dual origin, and otherwise \(m=0\). Use the removable value at zero.
+
+All these functions are analytic on and inside the ellipse \(A=6+w+w^{-1}\), \(|w|=5/2\), with modulus at most \(10^{30}\). For a spectral coordinate continue the fixed real or imaginary part of each basis coefficient times the analytic scalar amplitude. These bounds can be checked as follows.
+
+On the ellipse and its interior,
+\[
+3.1\le\Re A\le8.9,\quad |\Im A|\le2.1,\quad
+ |B|<19,\quad \Re B^2\ge 5.2 \quad(B=A,2A).
+\]
+The annulus estimate of \S 1 starting at \(m=1\) with exponent \(3.1\) gives \(|D_j|<100\). For \(s\ge1/4\) on side zero and \(s\ge0\) on side one, \(e^{hs} F_j(s)\) and its first two derivatives are bounded by \(10^{16}e^{-(\lambda-h)s}\). Indeed for the first side retain \(e^{-(t-\lambda)/4}\), and for the second retain \(e^{-.09(t-\lambda)}\) from \(\Re B^2/(4\lambda^2)>.09\). For both sides a common majorant after extracting \(e^{-(\lambda-h)s}\) is
+\[
+300 e^{18}\int_\lambda^\infty(1+t)^3 e^{-.09(t-\lambda)}\,dt<10^{16}.
+\]
+This uses \(t\ge\lambda>3.6\), so even \(19t^{-3/2}/(2\sqrt\pi)\le1\). These estimates justify analyticity by locally uniform convergence. They give \(\|X_j\|_1<10^{20}\) and \(|m_*|,|\gamma|<10^{18}\) since \(H<\lambda\). By (M2) the fast coefficient sum is below \(10^{22}\). The Fourier mass of \(P\) is below 123 by 'norms.py'. Thus the spectral mass is below \(10^{25}\), including the transform multipliers of modulus below 3.5. All spectral exponents have nonnegative real parts and moduli below 13. The same estimates with the derivative factors up to \(13^2\) bound (M4) by real Taylor integration between \(c\) and \(c+x\), as claimed.
+
+Writing \(\rho=5/2\), the interpolation error is at most
+\[
+4\cdot10^{30}\rho^{1-N_c}/(\rho-1)<2\cdot10^{-14}.          \tag{M5}
+\]
+Indeed Cauchy's formula bounds the \(k\)-th cosine coefficient by \(2\cdot10^{30}\rho^{-k}\), and every omitted cosine interpolates to zero or a lower cosine with sign. For the interpolating polynomial in angle, the coefficient of \(\cos k\theta\), \(1\le k<N_c\), is
+\[
+d_k=\frac{2}{N_c}\sum_{j=0}^{N_c-1} v_j\cos k\theta_j
+\]
+for data \(v_j\). The polynomial stays between the smallest and largest sample values up to
+\[
+\frac{(\pi/N_c)^2}{8}\sum_{k=1}^{N_c-1}k^2|d_k|
+\]
+by linear interpolation on each consecutive angle gap, using reflection at 0 and \(\pi\). The routine 'interpolation\_margin' uses \(10>\pi^2\), plus \(10^{-10}\) for (M5). Its cosine dot products use midpoints, summing the sample radii since \(|\cos|\le1\) and adding the cosine radius times the sum of the absolute sample midpoints. This proves the enclosures in 'basis' used above.
+
+\textbf{Taylor polynomials in the squared radius.} The generator 'cells' partitions the interval up to \(7/8\) beginning at \(1/4\) or 0. Then \(c=j/4,\ 4\le j\le84\) with half-width \(r=1/8\) covers through \(21+1/8\). At the origin use only the positive half. The script checks \(r\le1/8\), and \(7r\le r_0\) where \(r_0=c-1/8\) on side zero and \(r_0=c+.15\) on side one.
+
+At each real sample \(A_j\), truncate \(R_j^0(c+x)\) after degree 20. For the source term the sum of absolute Taylor coefficients weighted by \(r_0^k\) is at most \(10^6\). In fact take the absolute component weights in the \S 2 integrals at \(s=c-r_0\), since all their real exponents \(t-h\) are positive. On side zero, the full subordination integral gives the bound
+\[
+e^{h/8}\left(1.14e^{16(1-1/\sqrt8)}
+                           +2.02e^{8(1-1/\sqrt8)}\right)<10^6 .
+\]
+On side one use \(B-B^2/(4\lambda)\le\lambda\) and \(B^2/(4\lambda^2)>.30\). Thus at \(s=-.15\) the remaining integrand is bounded by a constant times \(t^{1/2}e^{-.15(t-\lambda)}\), with constant at most \(4e^{1.15\lambda}\). This also bounds the claimed sum by \(10^6\).
+
+The finite spectral mass is below 2000. Hence after deleting the first \(m\) terms and dividing by \(x^m\), the discarded series is bounded by
+\[
+r^{-m}\left(\frac{10^6}{7^{21}}
+            +2000e^{13/8}\frac{(13/8)^{21}}{21!}\right).
+\]
+The interpolation operator at the \(N_c\) nodes has sup norm at most \(2N_c\) by its cosine formula. Even after that multiplication the last display is below \(10^{-8}r^{-m}\).
+
+In 'poly\_lower', use the angle interpolation error from the second derivative of the interpolant on each retained Taylor coefficient, then sum with weights \(r^{k-m}\). The added \(10^{-10}\) terms cover (M5) applied once to the entire function (M4). The separate \(10^{-8}r^{-m}\) covers interpolation of the truncated tail. For any offset interval \([a,b]\) each sampled polynomial is bounded below by interval Horner evaluation. For \(m=0\) subtract (M3) at \(c+a\). For \(m>0\) the true contact jet vanishes up to order \(m-1\) by \S \S 4--5. The correction to (M4) is therefore bounded by (M3) with \(k=m\) at \(c+\min(a,0)\), by Taylor integration including the center.
+
+The verifier bisects if needed and requires a strictly positive lower endpoint everywhere. The local run has 183 initial cells and 224 final intervals. The smallest printed lower endpoint is about \(3.9949\cdot10^{-5}\) at the dual center \(75/4\). Thus all claims in \S 5 follow. In particular \(R_0(s)\ge c_0(s-1)^2\) near one with \(c_0>0\).
+
+\section{From the certificate to unconstrained minimizers}
+
+In the original unit of \(\Lambda\) the test function is \(x\mapsto f(x/\sqrt a)\). By \S 5 and Fourier inversion it is positive definite. The possible squared distances of distinct contacts belong to \(\mathcal N\), hence exclude 2 and give separation one. Below 9 the only possible squared lengths are \(1,3,4,7\).
+
+Suppose the origin has at most three unit neighbors. At distances \(\sqrt3,2,\sqrt7\) respectively the counts are at most \(10,12,16\), since on a circle of radius \(r\) consecutive points have angular gap at least \(2\arcsin(1/(2r))\ge1/r\). The points at radius at least 3 have disjoint half-unit disks, yielding
+\[
+\sum_{|p|\ge3}e^{-4(|p|-1)}
+ \le \frac4\pi\int_{|x|\ge5/2}e^{-4(|x|-3/2)}\,dx
+ =\tfrac{11}{2}e^{-4}.
+\]
+Together the non-unit exponential weights sum to at most
+\[
+10e^{-4(\sqrt3-1)}+(12+11/2)e^{-4}+16e^{-4(\sqrt7-1)}<.9.
+\]
+Since \(W(1)=D_1-2D_2<-.86\) and \(W\) is negative for \(r\ge1\), the half interaction at the origin is at least
+\[
+\tfrac32 W(1)-1.01\cdot .9>3W(1)\ge e(W).
+\]
+The gap is uniform. This verifies the last geometric hypothesis in DEFECTS.
+
+The only change for the bounded Morse core is in attainment. The coercivity proof of DEFECTS uses just the strict core gap, which holds here throughout \(0\le r\le1/2\). In the compactness argument first allow coincidences at their finite continuous energy. For each particle count the infimum is finite. The strict binding inequality for any split follows by placing two previously attained minimizers sufficiently far apart, since the tail is strictly negative. A minimizing sequence of unbounded diameter would split along a subsequence into finitely many bounded clusters with divergent mutual distances, contradicting binding. Translation and compactness give a minimizer with coincidences provisionally allowed.
+
+At a cluster with at least two particles in exactly the same position, move one particle by either sign of a small vector of length \(\tau\). The averaged change of all its interactions with particles at positive distance is \(O(\tau^2)\). Each coincident partner contributes \(W'(0+)\tau+o(\tau)\) with \(W'(0+)=-2A(D_1e^{2A}-D_2 e^A)<0\). Some sign decreases the energy. Thus all particles are distinct, completing the induction. This argument also covers perturbations with continuous finite core and negative right derivative in (3) of DEFECTS, retaining the tail sign for attainment. The original argument applies to divergent repulsive cores. No assertion about an arbitrary polynomially weighted perturbation preserving an exponential tail sign is needed.
+
+Finally scale length and energy by \S 1. The limiting triangular spacing is \(A/\alpha\) in the original physical unit. The physical normalization depends on the given potential only. It is fixed as \(N\) varies.
+
+\part{Supporting Geometric Defect Decomposition}
+\section{Result and analytic inputs}
+
+This note takes a sharp positive-definite lower bound at \textbf{one reference potential} as input. Its conclusions apply to general small weighted \(C^2\) perturbations, including perturbations with nonzero pressure at the old lattice spacing. The proof needs no new Fourier interpolation for a perturbed potential. It controls arbitrary finite configurations, including ones with arbitrarily close pairs.
+
+Use units in which the reference spacing is one. Let \(\Lambda=\mathbb Z(1,0)+\mathbb Z(1/2,\sqrt3/2)\), \(a=\sqrt3/2\) and
+\[
+e(v)=\tfrac12\sum_{p\in\Lambda\setminus\{0\}}v(|p|),\qquad
+ E_v(X)=\sum_{i<j} v(|x_i-x_j|).
+\]
+Fix \(0<s<1/4\) and \(q>3\). On \(r\ge s\) set
+\[
+\|w\|_q=\max_{0\le k\le2}\sup_{r\ge s}
+                    (1+r)^{q+k}|w^{(k)}(r)|.
+\]
+The assumptions on the reference \(v\) are as follows.
+
+\begin{enumerate}
+\item It is smooth, tends to \(+\infty\) at zero, is negative for \(r\ge1\), and has finite \(\|v\|_q\). Dilation \(v(br)\) is continuous at \(b=1\) in this norm. A finite analogous third-derivative bound suffices.
+\item There is a continuous real radial positive-definite \(f\) on the plane with \(f(0)=-2e(v)\). On \([s,\infty)\), \(B=v-f\) is nonnegative and vanishes at all nonzero lattice lengths. Its zeros are confined to squared distances in a subset of \(\mathbb Z_{\ge1}\) omitting 2. Near 1, \(B(r)\ge c(r-1)^2\). Take \(s\) sufficiently small that \(v(r)\ge f(r)+2\) for \(0<r\le s\).
+\item For any locally finite set containing 0 with all distinct distances in that zero set and at most three unit neighbors of 0, the half-sum of interactions from 0 exceeds \(e(v)\) by a fixed positive gap.
+\end{enumerate}
+
+These are precisely the local inputs needed here. For the Mie examples of PC-6135 contribution \#6981 they come from its (C2)--(C4) and its strict primal curvature on the first contact interval, using the length unit \(a_*\). In (C4) the required separation follows from the zero set itself. No quantitative bound on \(f\) at infinity is assumed. The numerical certificate at a chosen base potential is separate from the arguments below.
+
+Define the capped reference \(v_0=f+1\) at \(0<r<s\) and \(v_0=v\) elsewhere. Let
+\[
+D(X)=E_{v_0}(X)-N e(v).
+\]
+The following three estimates hold for every finite set \(X\) of \(N\ge1\) distinct particles.
+
+\begin{itemize}
+\item \(D(X)\ge c\sqrt N\).
+\item One can remove at most \(CD(X)\) particles to get a separated set with a triangular mesh. At most \(CD(X)\) of the remaining particles lack a full nearly regular six-triangle star. The sum of squared deviations of mesh edge lengths from one is at most \(CD(X)\).
+\item For every \(w\) of finite \(\|w\|_q\), extend it by zero for distances \(<s\). If
+\end{itemize}
+\[
+\sum_{p\ne0}|p|\,w'(|p|)=0,                 \tag{1}
+\]
+where lattice sums use \(\Lambda\), then
+\[
+|E_w(X)-N e(w)|\le C\|w\|_q D(X).                 \tag{2}
+\]
+The last estimate applies to signed perturbations with no transform condition. The cutoff at \(s\) need not be continuous.
+
+Consequently there is \(\eta>0\) with the following property. Suppose a smooth physical potential \(V\) tends to \(+\infty\) at zero, is strictly negative for all sufficiently large distances and satisfies
+\[
+V(r)\ge f(r)+ 3/2\quad(0<r<s),\qquad
+                         \max_{0\le k\le2}\sup_{r\ge s/2}(1+r)^{q+k}|V^{(k)}(r)-v^{(k)}(r)|<\eta .                   \tag{3}
+\]
+Then a spacing \(b\) near one gives, with \(V_b(r)=V(br)\), the global lower bound
+\[
+E_{V_b}(X)-N e(V_b)\ge D(X)/2 .                 \tag{4}
+\]
+In particular the potential is stable, the unconstrained minimum \(e_N(V)\) is attained, and
+\[
+c\sqrt N\le e_N(V)-N e(V_b)\le C\sqrt N .           \tag{5}
+\]
+The strict tail sign in (3) is only needed for attainment. For an actual open ball with that sign one can take a Mie base with attraction exponent \(q\) and the norm above.
+
+For every \(R\ge1,\ 0<\delta\le1\), except at most
+\[
+C\delta^{-2} R^2\log(2+R)
+          \big(E_{V_b}(X)-N e(V_b)\big)                      \tag{6}
+\]
+centers, there is a centered rotated triangular lattice matching \(X\) around that particle to accuracy \(\delta\) in both directions through radius \(R\). A point within the radius on either side has a partner at distance at most \(\delta\) on the other side, allowing that partner outside the radius. For exact minimizers one may let \(R^2\log(2+R)=o(\sqrt N)\) and choose \(\delta\to0\) while retaining \(1-o(1)\) of the centers. Every sequence with \(o(N)\) excess over the minimum also admits diverging radii and vanishing error on this fraction. Undo the fixed length unit \(b\) to obtain the unscaled local limit in physical coordinates.
+
+\section{Counting defective particles without separation}
+
+Write \(B_0=v_0-f\) and \(H_i=\sum_j f(x_i-x_j)\). Positive definiteness gives
+\[
+D=\tfrac12\sum_{ij} f(x_i-x_j)+\sum_{i<j}B_0(|x_i-x_j|).
+\]
+Both terms are nonnegative. Discard the set \(A\) of sites incident to a distance \(<s\) or with total incident slack above 1. Thus \(|A|\le 4D\). The remaining set \(S\) is \(s\)-separated, and every point of \(S\) is at distance at least \(s\) from every other point of \(X\).
+
+The absolute row sums of the Gram matrix restricted to \(S\) are bounded by a constant. Indeed \(|f|\le|v|+B_0\) on these off-diagonal pairs, the slacks sum to at most one, and separation bounds the sum of \(|v|\). For a vector supported on \(S\), apply Cauchy--Schwarz in the full positive semidefinite form against the vector of all ones. Taking a supremum over unit vectors gives
+\[
+\sum_{i\in S}|H_i|^2\le CD .            \tag{7}
+\]
+Also \(\sum_{i\in S,j\in A}|v(|x_i-x_j|)|\le C |A|\) by packing around each \(j\). Consequently for each fixed \(\epsilon>0\) at most \(C_\epsilon D\) sites of \(S\) fail
+\[
+\left|\sum_{j\in S\setminus\{i\}}v(|x_i-x_j|)-2e(v)\right|
+                                                  \le\epsilon. \tag{8}
+\]
+Here we used \(H_i=f(0)+\sum_{j\ne i}(v-B_0)(|x_i-x_j|)\) on \(S\) and the global slack sum.
+
+We justify a finite-radius criterion. A centered zero-slack limit satisfying (8) with zero error has at least four unit neighbors by assumption 3. Some pair of these makes a unit triangle with 0. Otherwise their pairwise inner products are at most \(-1/2\) since squared distance 2 is excluded. Four such vectors have sum of negative squared length. For unit triangle vectors \(b_1,b_2\), every other point \(z\) has \(k=2z\cdot b_1,\ m=2z\cdot b_2\) integers. Then \(3|z|^2=k^2-km+m^2\), so \(3\mid k+m\), and the coefficients \((2k-m,2m-k)/3\) are integers. Thus the set is in a rotated \(\Lambda\). Any vacancy strictly increases the interaction sum at 0 by negativity. The limit is therefore the full lattice.
+
+For any fixed small tolerance this forces agreement with a rotated lattice through radius 5 whenever (8) holds with sufficiently small fixed \(\epsilon\) and all pairs in a sufficiently large fixed centered ball have slack below \(\epsilon\). Otherwise take the radius to infinity and \(\epsilon\downarrow0\). Separated sets have a locally convergent subsequence by successive compact-ball extraction. The slack has a positive lower bound in a neighborhood of \(s\), so its possible jump there causes no problem. The tails of (8) converge uniformly by packing. The resulting full lattice contradicts failure of local agreement. The number of failed centers is \(O(D)\) by (8), the slack bound and bounded multiplicity at fixed radius.
+
+Choose tolerance so small that each passing point has precisely six neighbors within \(1\pm h\), for fixed \(0<h<10^{-2}\) in the quadratic interval, forming an almost regular hexagon. Consecutive neighbors are joined by edges of lengths in the same interval. The six triangles with the center have empty closed circumdisks except for their vertices, by the strict gap on the regular lattice. These assertions follow by taking the initial tolerance sufficiently small compared to \(h\). Call the failed sites \(F\). Take the union of these six triangles over all passing sites, counting each triangle only once. The interiors are disjoint. Indeed lifting sites to \((x,|x|^2)\) makes each such empty-circle triangle a strict lower face. Write \(\Omega\) for the union. A boundary edge has both ends in \(F\), since otherwise an endpoint has its full star. Site degrees are bounded by separation. Thus
+\[
+{\rm Per}(\Omega)\le CD,\qquad
+   \#\{T\}=2N+O(D),\qquad
+   \sum_{\text{edges }e}(|e|-1)^2\le CD .                    \tag{9}
+\]
+The middle identity counts incidences. The last uses \(B_0\). If \(D\) is a sufficiently small multiple of \(N\), area is at least \(cN\) and the planar isoperimetric inequality gives \(D\ge c\sqrt N\). Larger \(D\) already satisfies the bound.
+
+For \(w\) in (2), the sum involving discarded sites costs \(O(\|w\|_q D)\). For pairs with \(S\) this is immediate. For pairs in \(A\), use squares of diameter below \(s\), with counts \(n_j\) from \(A\). Then \(\sum n_j^2\le |A|+2D\) by close-pair slack. Apply \(2n_j n_l\le n_j^2+n_l^2\) and the summable row bound for the spatial weight. No separation of discarded sites was used.
+
+\section{Charts and a local rotation estimate}
+
+On each mesh triangle \(T\) let \(G_T\) be the gradient of the affine map from a unit equilateral triangle to \(T\), using a consistent positive orientation. Different reference labels conjugate
+\[
+H_T=(G_T^{\mathsf T}G_T-I)/2
+\]
+by lattice rotations, preserving its trace and norm. Values of the quadratic form on the three unit edge directions determine a symmetric matrix. By (9),
+\[
+\sum_T |H_T|^2\le CD,\qquad
+         J_T=\det G_T=1+\operatorname{tr}H_T+O(|H_T|^2).
+                                                                    \tag{10}
+\]
+All gradients and inverse gradients have norm below 2. This follows by taking \(h\) small.
+
+Here are details of the chart construction used at scale \(R\ge1\). A disk of radius \(1000R\) about a passing site, with no failed site within \(1002R\), lies entirely in the mesh by the boundary description. Each vertex met inside the disk has six incident triangles. Develop the physical mesh there to the equilateral tessellation by putting the center at 0 and extending by adjacency. The extension is single-valued on the disk. Indeed each open edge has a consistent planar chart and each interior vertex has one by its six triangles. Continuing along homotopic paths gives the same chart by subdividing a homotopy into small rectangles contained in these neighborhoods. The disk is simply connected. This gives a local homeomorphism \(P\) with piecewise affine slope of norm below 2, and likewise for its local inverses.
+
+A path starting at 0 in reference space of length at most \(300R\) lifts uniquely from the center, since lifted length is at most twice that and continuation stays in a compact subdisk. This follows first on local inverse neighborhoods, then by the Cauchy criterion at a possible terminal time. Straight reference radii define a continuous inverse branch \(y\) on \(B_{200R}\) by local continuation along each compact radius. For a physical point within \(80R\) the image of its radial segment lies there. Uniqueness of the lift along this image shows that \(y\) recovers the original point. Thus in the smaller region vertices and triangles in both directions correspond exactly. For any physical point inside the disk, distance of its image from 0 is at most twice its physical distance. All lattice placements in an overlap differ by a lattice isometry locally; a given lifted segment can therefore be computed using either chart whenever it stays there.
+
+We give a two-dimensional rigidity argument to state the needed constants independently of the chart size. On concentric disks of radii \(r,2r\) for a positive-orientation piecewise affine map \(y\), some \(Q\in SO(2)\) satisfies
+\[
+\int_{B_r}|\nabla y-Q|^2
+          \le C \int_{B_{2r}}\operatorname{dist}^2(\nabla y,SO(2)).
+                                                                    \tag{11}
+\]
+Rescale to \(r=1\), regard \(y\) as complex-valued and put \(g=y_z,\ h_1=y_{\bar z}\). The right-hand integral before the constant equals twice the sum of the squared norms of \(|g|-1\) and \(h_1\). On the plane let \(T\) be the Fourier multiplier with symbol \(\sigma(\partial_z)/\sigma(\partial_{\bar z})\) away from 0. It is an \(L^2\) isometry. Then \(H=g-T(1_{B_2}h_1)\) is holomorphic in \(B_2\) by the distributional Cauchy--Riemann equation. The norm of \(|H|-1\) is bounded by the sum of the original norms. For that sum small enough, \(H\) is uniformly close on \(B_1\) to the unit phase of \(H(0)\). This qualitative statement follows by normal compactness on smaller disks from the \(L^2\) bound and the fact that any limiting holomorphic function has constant modulus one. Rotate by the inverse phase and write \(H=1+u\) after rotation. By integration of \(u^2\) over \(B_1\) and reality of \(u(0)\), \(\|\Im u\|_2\le\|\Re u\|_2\). Use
+\(2\Re u=|H|^2-1-|u|^2\) and absorb \(\|u\|_\infty\|u\|_2\). This gives the desired linear norm estimate. When the original sum is bounded below by the fixed threshold, a triangle inequality with any unit phase suffices. This proves (11).
+
+A useful consequence in the chart of a site \(x\) is
+\[
+\sup_{|z|\le 8R}|y(z)-x-Qz|
+ \le C\sqrt{\log(2+R)}
+       \left(\sum_{T:\,T\cap B_{100R}(x)\ne\varnothing}|H_T|^2
+                           \right)^{1/2}.                         \tag{12}
+\]
+Apply (11) on reference radii \(20R,40R\) and use (10). For \(u=y-Qz\), compare its value at a point \(z\in B_{8R}\) to its mean on \(B_{16R}\) by integration on line segments. The bound is \(C\int_{B_{16R}}|\nabla u(w)|/|w-z|\,dw\), by polar integration from \(z\). Outside the unit disk about \(z\) use Cauchy--Schwarz. Inside that unit disk, the gradient is constant on each of a bounded number of whole unit triangles in \(B_{20R}\), so its supremum is bounded by a constant times its \(L^2\) norm there. Compare also at 0. This proves (12).
+
+Exclude centers in \(A\) or within \(1002R\) of \(A\cup F\). There are at most \(CR^2D\) by packing on \(S\). Each remaining center has the chart and no discarded particles nearby. Sum the squared right side of (12) over centers, using multiplicity \(O(R^2)\). Where the bound is below \(\delta\), all reference vertices through radius \(R\) have physical partners, and all physical vertices through that radius lift to reference vertices of radius at most \(2R\). This proves (6) with \(D\) in place of the energy difference, and gives (6) once (4) holds.
+
+\section{Long-range comparison}
+
+We prove (2) for \(\|w\|_q\le1\), using ordered pairs. Only distances \(\ge s\) matter on \(S\). For the estimates on \(S\) alone extend \(w\) smoothly to zero on \(r\le s/2\) with a bounded \(C^2\) norm, for example by matching the quadratic Taylor polynomial at \(s\) and cutting off. Split the extension into dyadic radial functions \(W=W_R\), \(R=1,2,4,\ldots\), supported in \(R/2\le r\le2R\) except for the first term, using differences of smooth cutoffs equal to one through radius 1 and zero from radius 2. Write also \(W(x)=W(|x|)\). Thus
+\[
+|D^j W|\le C R^{-q-j}\quad(0\le j\le2),\qquad
+ I_R=\int_{\mathbb R^2} W,\qquad
+ L_R=\sum_{p\ne0}|p|W'(|p|).
+\]
+For each scale we claim
+\[
+\sum_{i,j\in S} W(x_i-x_j)
+  =N\sum_{p\in\Lambda}W(p)
+    +\tfrac14 L_R\sum_T\operatorname{tr}H_T
+    +O(R^{3-q}D).                                               \tag{13}
+\]
+There is no diagonal contribution. The extra power of decay needed here compared to an absolute count of pairs near defects comes from subtracting a continuous density.
+
+\subsection{4.1. Area contribution}
+
+For a mesh vertex \(i\) put mass \(1/6\) uniformly on each of its incident triangles and call this measure \(\nu_i\). For an unused site put zero. The mass is one except at \(O(D)\) sites, and uniformly bounded everywhere. Write \(\rho\,dx=\sum_{i\in S}\nu_i\). Then \(\rho=1/(a J_T)\) inside each triangle, and zero outside the mesh. By (9)--(10)
+\[
+\int\rho^2=\sum_T\frac{1}{2a J_T}
+       =\frac{N}a-\frac1{2a}\sum_T\operatorname{tr}H_T+O(D),
+ \qquad
+ \|\rho-a^{-1}1_\Omega\|_2^2\le CD .
+\]
+A translated difference of the indicator has squared norm at most \(|h|{\rm Per}(\Omega)\), by sweeping the boundary segments through displacement \(h\). Therefore
+\[
+\begin{aligned}
+ \iint W(x-y)\rho(x)\rho(y)\,dx\,dy
+ &= I_R\int\rho^2-\tfrac12\int W(h)\|\rho(\cdot+h)-\rho\|_2^2\,dh\\
+ &=\frac{N I_R}a-\frac{I_R}{2a}\sum_T\operatorname{tr}H_T
+                         +O(R^{3-q}D).                          
+ \end{aligned} \tag{14}
+\]
+The displayed identity does not require any sign restriction on \(W\).
+
+\subsection{4.2. Discrete sum minus area contribution}
+
+Subtract the left side of (14) from the left side of (13), pairing \(i,j\) with \(\nu_i,\nu_j\). Pairs with a failed endpoint cost \(O(R^{2-q}D)\) by packing, counting all distances through \(2R+4\). For two passing endpoints the difference costs at most \(CR^{-q-1}\) since the two unit masses move by bounded distances. Thus all rows with \(i\) within \(2000R\) of \(F\) together cost \(O(R^{3-q}D)\). Indeed such rows have at most \(CR^2D\) possible origins. No cutoff is needed in the contributions from the remaining rows.
+
+On the reference lattice let \(\nu_0\) be the uniform probability on the six triangles about 0, equivalently \(1/6\) on each. Its lattice translates sum to \(a^{-1}dx\). For any remaining origin \(i\), choose the chart of \S 3 with that origin at 0. Its row difference is exactly
+\[
+\sum_{p\in\Lambda}\left[
+      W(y(p)-y(0))
+      -\iint W(y(p+v)-y(u))\,d\nu_0(u)d\nu_0(v)
+                 \right].                                      \tag{15}
+\]
+Only \(|p|\le16R\) are used. Indeed the physical endpoints must be within \(2R+4\) of each other at their vertices. Their reference separation is at most twice that. Conversely points in the reference range belong to the inverse branch, and all stars there are complete. Outside \(16R\) terms are defined to be zero. The reference weights in (15) are exact because affine maps send uniform triangle probabilities to uniform triangle probabilities.
+
+For either segment in (15) write its reference displacement as \(d\), with unit direction \(n\), and \(G\) for the gradient of \(y\) along it. Use parameter \(0\le t\le1\). For an edge segment one may use the average of the two side expansions below, since the tangential derivative is the same. For \(d=0\) take all terms zero. For any one rotation \(Q\) on the chart,
+\[
+W(y(z+d)-y(z))
+ =W(d)+|d|W'(|d|)\int_0^1 n^{\mathsf T}H(z+td)n\,dt
+     + O\left(R^{-q}\int_0^1|G(z+td)-Q|^2dt\right).             \tag{16}
+\]
+Here \(H=(G^{\mathsf T}G-I)/2\). To see this put \(\bar G=\int_0^1 G\,dt\). The squared-length identity is
+\[
+|\bar G n|^2-1
+ =2\int_0^1 n^{\mathsf T}Hn\,dt-\int_0^1|(G-\bar G)n|^2dt.
+\]
+Taylor's formula for \(z'\mapsto W(|d|\sqrt{z'})\) around 1 has first and second derivative bounds \(CR^{-q}\) on the relevant bounded interval of \(z'\ge0\), since \(|d|\le18R\) and \(W\) vanishes near zero. The square of the change in \(z'\) is bounded by \(C\int |G-Q|^2\), proving (16).
+
+The sum of the absolute remainders in (16) is \(O(R^{2-q}D)\). Partition physical space into squares of side \(R\), choosing in each occupied square of remaining origins one such origin as a common chart center. All rows in this square use the same chart up to lattice isometries, since their starts are within \(3R\) in reference coordinates and the segments and stars stay in the chart. Choose \(Q\) from (11) with radii \(30R,60R\). For fixed \(p,u,v,t\), the evaluated positions over the starts are distinct points of a translate of \(\Lambda\). Each reference triangle is used at most a bounded number of times. The segment on an edge can use the two sides with half weights, and its isolated intersections with vertices are null in \(t\). Constant segments have zero remainder. Thus for fixed \(p\), integration and (11) bound the row sum of the gradient terms by a constant times the sum of \(|H_T|^2\) in the physical \(130R\)-neighborhood. Use \(O(R^2)\) choices of \(p\), bounded overlap of these neighborhoods and (10).
+
+The constant term in (15) for each row is
+\[
+b_R=\sum_p W(p)-I_R/a.
+\]
+It satisfies \(|b_R|\le CR^{1-q}\) by moving the two endpoints within their reference stars. Replacing the remaining row count by \(N\) costs \(O(R^{3-q}D)\), including the discarded and failed points.
+
+It remains to sum the linear terms. On the full reference plane sum the segment coefficients against a matrix field constant on each triangle. The coefficient matrix at each triangle is a scalar multiple of \(I\), the same for all triangles. Indeed the lattice symmetries preserve this rule, including the averaging on edge segments. Rotation by \(120^\circ\) fixing a triangle center forces its symmetric coefficient to be scalar. The trace per primitive cell, by summing translated copies of the segments from one origin, is
+\[
+L_R-\frac1a\int_{\mathbb R^2}|x|W'(|x|)\,dx
+                      = L_R + 2I_R/a.
+\]
+For the averaged term this uses \(\sum_p \nu_0(\cdot-p)=a^{-1}dx\) and radial integration by parts. There are two triangles per cell and the identity matrix has trace two. Thus the linear contribution per triangle is
+\[
+\tfrac14 (L_R+2I_R/a)\operatorname{tr}H_T.
+\]
+
+For precision in transferring this count, a triangle farther than \(3000R\) from \(F\) has a complete chart about a vertex with all possible contributing starts present. Every contributing segment in (16) stays within physical distance \(50R\) of its start. In the common chart the relevant reference starts are exactly those of the planar count. Indeed they have reference distance at most \(20R\) from that triangle, and hence lift within \(40R\), while all physical starts within \(50R\) are recovered by the chart. The same reasoning bounds the absolute coefficient matrix on every other triangle by \(CR^{2-q}\). If there is a contribution, use the chart of one contributing start. Any other contributing start is within \(100R\) physically. Alternatively extend the chart radii in \S 3 by a factor \(3/2\), possible since the chosen start is more than \(2000R\) from \(F\). The lifted segments then agree by uniqueness, and the count is bounded by the full planar count with absolute weights. For that count one may fix \(p,u,v,t\) and count the bounded number of translated starts meeting the triangle, then sum over \(O(R^2)\) choices of \(p\). There are at most \(CR^2D\) triangles within \(3000R\) of \(F\) by packing. The sum of \(|H_T|\) there is at most \(CRD\) by (10) and Cauchy--Schwarz. Hence completing the linear sum costs \(O(R^{3-q}D)\).
+
+Adding (14) gives (13) with its exact coefficient. Summing over dyadic scales costs \(O(D)\) since \(q>3\). The coefficient sum is zero by (1). The discarded pairs were estimated at the end of \S 2, and division by two proves (2).
+
+\section{Choice of spacing and minimizers}
+
+To see strict bulk curvature let \(A(t)=e(v(t\,\cdot))\). For \(t\) near 1 apply the identity of \S 2 to lattice parallelograms dilated by \(t\). Divide by the particle count and let the side lengths tend to infinity. Absolute summability of \(v\) gives convergence of the left side. Retaining just the six nearest-neighbor slacks gives
+\[
+A(t)-A(1)\ge 3 B(t)\ge c(t-1)^2 .
+\]
+Real-space derivative bounds allow twice differentiating the series. Hence \(A'(1)=0,\ A''(1)>0\). For sufficiently small \(\eta\), (3) preserves strict convexity and opposite endpoint derivative signs on a fixed short interval about 1. The unique critical spacing \(b\) there satisfies \(|b-1|\le C\eta\). These assertions follow from uniform bounds on both differentiated series.
+
+On \(r\ge s\) take \(w(r)=V(br)-v(r)\). Then (1) holds by the two critical spacing equations. Its norm is small by (3) and dilation continuity. For \(r<s\), continuity of \(f\) and the core condition imply \(V(br)\ge f(r)+1\) when \(br<s\). If \(br\ge s\) for such an \(r\), the same holds by closeness to \(v\) near \(s\) and \(v(s)\ge f(s)+2\). Thus \(E_{V_b}(X)\ge E_{v_0}(X)+E_w(X)\), with \(w\) set to zero in the core. Equation (2) proves (4).
+
+All finite minima now exist. Induct on particle count. Two smaller minimizing clusters placed at a large finite distance have strictly negative cross energy, giving strict subadditivity. In a minimizing sequence the divergence at zero excludes collisions for fixed count. Pass to a subsequence where all distances have limits in \((0,\infty]\). More than one bounded-distance component would contradict strict subadditivity. A single component is compact up to translation and passage to another subsequence.
+
+For the upper bound in (5), use \(N\) lattice points filling a parallelogram of side lengths comparable to \(\sqrt N\) with at most one incomplete row. Translating by any nonzero lattice vector \(p\) loses at most \(C\sqrt N |p|\) points, by counting strips along the sides and the incomplete row. The interaction error is bounded by \(C\sqrt N\sum_{p\ne0}|p|\,|V_b(|p|)|\), finite by \(q>3\). This proves (5). The argument following (12) gives (6). To get counting-measure convergence choose a particle with such an approximation, and pass to a subsequence of the rotations. On bounded sets the retained particles are separated and all discarded particles have been excluded there. Matching to vanishing tolerance is therefore bijective on every fixed compact observation region with a small buffer. Compactly supported continuous tests converge to their sums on the limiting lattice. Its full period group is that lattice since the origin belongs to it.
+
+\section{Scope}
+
+The result transfers a single strictly coercive triangular certificate to an open family, with no sign or moment constraint on the perturbation away from the core. The scalar equation for \(b\) removes the pressure term. None of (7)--(16) invokes optimality of \(X\), an imposed density, a choice of boundary condition, or a bound on the number of grains. The estimate does not identify the optimal surface coefficient, the minimizing macroscopic shape or the orientation of grains at distances comparable to the cluster diameter. The hypotheses still require a reference certificate, and this argument makes no three-dimensional claim.
+\end{document}
